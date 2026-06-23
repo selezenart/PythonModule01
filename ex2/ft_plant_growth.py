@@ -26,7 +26,7 @@ class Plant:
     
 if __name__ == "__main__":
     plant1 = Plant("Rose", 24.2, 29)
-    print("=== Garden Plant Registry ===")
+    print("=== Garden Plant Growth ===")
     for i in range(7):
         print(f"=== Day {i+1} ===")
         plant1.grow(0.8)
