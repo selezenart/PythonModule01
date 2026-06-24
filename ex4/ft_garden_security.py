@@ -19,7 +19,7 @@ class Plant:
 
     def set_name(self, name: str) -> None:
         print(f"Name was updated: {name}")
-        self._name: str = name
+        self._name = name
 
     def set_height(self, height: float) -> None:
         if (height < 0):

@@ -19,7 +19,7 @@ class Plant:
 
     def set_name(self, name: str) -> None:
         print(f"Name was updated: {name}")
-        self._name: str = name
+        self._name = name
 
     def set_height(self, height: float) -> None:
         if (height < 0):
@@ -112,14 +112,13 @@ class Vegeatble(Plant):
     def __init__(self, name: str, height: float, age: int,
                  harvest_season: str,  nutritional_value: float = 0):
         super().__init__(name, height, age)
-        self._harvset_season = harvest_season
+        self._harvset_season: str = harvest_season
+        self._nutritional_value: float = nutritional_value
         if nutritional_value < 0:
             raise ValueError("Buddy, i dont believe there is any vegetable"
                              " with negative nutritional value.")
         elif (age > 30):
             self._nutritional_value = 0
-        else:
-            self._nutritional_value: float = nutritional_value
 
     def set_harvest_season(self, harvest_season: str) -> None:
         print(f"Harvest season was updated: {harvest_season}")
