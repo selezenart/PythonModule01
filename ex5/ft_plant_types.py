@@ -110,15 +110,20 @@ class Tree(Plant):
 
 class Vegeatble(Plant):
     def __init__(self, name: str, height: float, age: int,
-                 harvest_season: str,  nutritional_value: float = 0):
+                 harvest_season: str):
         super().__init__(name, height, age)
         self._harvset_season: str = harvest_season
-        self._nutritional_value: float = nutritional_value
-        if nutritional_value < 0:
-            raise ValueError("Buddy, i dont believe there is any vegetable"
-                             " with negative nutritional value.")
-        elif (age > 30):
-            self._nutritional_value = 0
+        self._nutritional_value: float = 0
+
+    def grow(self, delta: float) -> None:
+        super().grow(delta)
+        self._nutritional_value = round(self._nutritional_value + delta, 2)
+        print(f"Nutritional value increased to {self._nutritional_value}")
+
+    def age_up(self, delta: int) -> None:
+        super().age_up(delta)
+        self._nutritional_value = round(self._nutritional_value + delta, 2)
+        print(f"Nutritional value increased to {self._nutritional_value}")
 
     def set_harvest_season(self, harvest_season: str) -> None:
         print(f"Harvest season was updated: {harvest_season}")
@@ -176,12 +181,16 @@ if __name__ == "__main__":
     print()
 
     print("--- Vegeatble ---")
-    veg: Vegeatble = Vegeatble("Carrot", 10, 20, "autumn", 5)
+    veg: Vegeatble = Vegeatble("Carrot", 10, 20, "autumn")
+    veg.show()
+    print(f"Start nutritional value: {veg.get_nutritional_value()}")
+    print("Grow + age up (raise nutritional value):")
+    veg.grow(5)
+    veg.age_up(3)
+    print(f"Nutritional value: {veg.get_nutritional_value()}")
     veg.show()
     print("Valid sets:")
     veg.set_harvest_season("spring")
-    veg.set_nutritional_value(8)
-    print(f"Nutritional value: {veg.get_nutritional_value()}")
     print("Invalid sets:")
     veg.set_nutritional_value(-1)
     veg.show()
@@ -203,7 +212,7 @@ if __name__ == "__main__":
         print("Tree block done, program continues")
 
     try:
-        bad_veg: Vegeatble = Vegeatble("Potato", 10, 20, "winter", -5)
+        bad_veg: Vegeatble = Vegeatble("Potato", 10, -20, "winter")
     except ValueError as e:
         print(f"Vegeatble error: {e}")
     finally:
