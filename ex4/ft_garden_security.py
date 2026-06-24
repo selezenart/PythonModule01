@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 
 class Plant:
-    def __init__(self, name: str, height: float, age: int) -> None:
+    def __init__(self, name: str, height: float = 0.1, age: int = 1) -> None:
         if age < 0:
             raise ValueError("Age must be positive value.")
         if height < 0:
@@ -14,12 +14,12 @@ class Plant:
         if (age < 0):
             print("Age update rejected")
         else:
-            self.age = age
+            self._age = age
             print(f"Age updated: {age} days")
 
     def set_name(self, name: str) -> None:
         print(f"Name was updated: {name}")
-        self.name: str = name
+        self._name: str = name
 
     def set_height(self, height: float) -> None:
         if (height < 0):
@@ -61,7 +61,7 @@ if __name__ == "__main__":
     print("=== Garden Security System ===")
     plant1: Plant = Plant("Rose", 25, 30)
     print(f"Plant created: {plant1}")
-    plant2: Plant = Plant("Oak", 200, 365)
+    plant2: Plant = Plant("Oak")
     print(f"Plant created: {plant2}", '\n')
     plant1.set_name("Mint")
     plant1.set_age(31)
