@@ -1,6 +1,35 @@
 #!/usr/bin/python3
 
 class Plant:
+    class _Statistics:
+        def __init__(self) -> None:
+            self.__grow_calls: int = 0
+            self.__age_calls: int = 0
+            self.__show_calls: int = 0
+
+        def record_grow(self) -> None:
+            self.__grow_calls += 1
+
+        def record_age(self) -> None:
+            self.__age_calls += 1
+
+        def record_show(self) -> None:
+            self.__show_calls += 1
+
+        def get_grow_calls(self) -> int:
+            return self.__grow_calls
+
+        def get_age_calls(self) -> int:
+            return self.__age_calls
+
+        def get_show_calls(self) -> int:
+            return self.__show_calls
+
+        def display(self) -> None:
+            print(f"  grow() calls: {self.__grow_calls}")
+            print(f"  age() calls: {self.__age_calls}")
+            print(f"  show() calls: {self.__show_calls}")
+
     def __init__(self, name: str, height: float, age: int) -> None:
         if age < 0:
             raise ValueError("Age must be positive value.")
@@ -9,6 +38,7 @@ class Plant:
         self._name: str = name
         self._height: float = height
         self._age: int = age
+        self._stats: Plant._Statistics = self._Statistics()
 
     @staticmethod
     def is_older_than_year(age: int) -> bool:
@@ -17,6 +47,9 @@ class Plant:
     @classmethod
     def create_anonymous(cls) -> "Plant":
         return cls("Unknown", 0, 0)
+
+    def get_stats(self) -> "Plant._Statistics":
+        return self._stats
 
     def set_age(self, age: int) -> None:
         if (age < 0):
@@ -49,12 +82,14 @@ class Plant:
         if (delta < 0):
             raise ValueError("Growth change cannot be negative")
         else:
+            self._stats.record_grow()
             self.set_height(round(self._height + delta, 2))
 
     def age_up(self, delta: int) -> None:
         if (delta < 0):
             raise ValueError("Age change cannot be negative")
         else:
+            self._stats.record_age()
             self.set_age(delta)
 
     def __str__(self) -> str:
@@ -62,6 +97,7 @@ class Plant:
                 f" {round(self._height, 2)}cm, {self._age} days old")
 
     def show(self) -> None:
+        self._stats.record_show()
         print(self)
 
 
@@ -106,6 +142,21 @@ class Seed(Flower):
 
 
 class Tree(Plant):
+    class _Statistics(Plant._Statistics):
+        def __init__(self) -> None:
+            super().__init__()
+            self.__shade_calls: int = 0
+
+        def record_shade(self) -> None:
+            self.__shade_calls += 1
+
+        def get_shade_calls(self) -> int:
+            return self.__shade_calls
+
+        def display(self) -> None:
+            super().display()
+            print(f"  produce_shade() calls: {self.__shade_calls}")
+
     def __init__(self, name: str, age: int, height: float,
                  trunk_diameter: float) -> None:
         super().__init__(age=age, height=height, name=name)
@@ -125,6 +176,8 @@ class Tree(Plant):
         return self._trunk_dianeter
 
     def produce_shade(self) -> str:
+        if isinstance(self._stats, Tree._Statistics):
+            self._stats.record_shade()
         return (f"Tree {self._name} produces "
                 f"{self._height*self._trunk_dianeter} cm^2 of shade")
 
@@ -165,6 +218,12 @@ class Vegeatble(Plant):
         print(f"Harvest season in {self._harvset_season}\n"
               f"Nutritional value: {self._nutritional_value}")
 
+
+def display_statistics(plant: Plant) -> None:
+    print(f"Statistics for {plant.get_name()}:")
+    plant.get_stats().display()
+
+
 if __name__ == "__main__":
     print("=== Garden Analytics ===\n")
 
@@ -182,12 +241,14 @@ if __name__ == "__main__":
     flower.grow(5)
     flower.age_up(31)
     flower.show()
+    display_statistics(flower)
     print()
 
     print("--- Seed ---")
     seed: Seed = Seed("Sunflower", 10, 20, "yellow", 50)
     seed.grow(3)
     seed.show()
+    display_statistics(seed)
     print()
 
     print("--- Tree ---")
@@ -196,6 +257,7 @@ if __name__ == "__main__":
     print(tree.produce_shade())
     print(tree.produce_shade())
     tree.show()
+    display_statistics(tree)
     print()
 
     print("--- Vegeatble ---")
@@ -203,6 +265,7 @@ if __name__ == "__main__":
     veg.grow(5)
     veg.age_up(3)
     veg.show()
+    display_statistics(veg)
     print()
 
     print("=== End of Program ===")
