@@ -1,34 +1,34 @@
 #!/usr/bin/python3
 
+import functools
+from collections import defaultdict
+from typing import Any, Callable
+
+
+def tracked(func: Callable[..., Any]) -> Callable[..., Any]:
+    @functools.wraps(func)
+    def wrapper(self: "Plant", *args: Any, **kwargs: Any) -> Any:
+        self._stats.record(func.__name__)
+        return func(self, *args, **kwargs)
+    return wrapper
+
+
 class Plant:
     class _Statistics:
         def __init__(self) -> None:
-            self.__grow_calls: int = 0
-            self.__age_calls: int = 0
-            self.__show_calls: int = 0
+            self._calls: dict[str, int] = defaultdict(int)
+            for name in ("grow", "age_up", "show"):
+                self._calls[name] = 0
 
-        def record_grow(self) -> None:
-            self.__grow_calls += 1
+        def record(self, name: str) -> None:
+            self._calls[name] += 1
 
-        def record_age(self) -> None:
-            self.__age_calls += 1
-
-        def record_show(self) -> None:
-            self.__show_calls += 1
-
-        def get_grow_calls(self) -> int:
-            return self.__grow_calls
-
-        def get_age_calls(self) -> int:
-            return self.__age_calls
-
-        def get_show_calls(self) -> int:
-            return self.__show_calls
+        def get(self, name: str) -> int:
+            return self._calls[name]
 
         def display(self) -> None:
-            print(f"  grow() calls: {self.__grow_calls}")
-            print(f"  age() calls: {self.__age_calls}")
-            print(f"  show() calls: {self.__show_calls}")
+            for name, count in self._calls.items():
+                print(f"  {name}() calls: {count}")
 
     def __init__(self, name: str, height: float, age: int) -> None:
         if age < 0:
@@ -78,26 +78,26 @@ class Plant:
     def get_age(self) -> int:
         return self._age
 
+    @tracked
     def grow(self, delta: float) -> None:
         if (delta < 0):
             raise ValueError("Growth change cannot be negative")
         else:
-            self._stats.record_grow()
             self.set_height(round(self._height + delta, 2))
 
+    @tracked
     def age_up(self, delta: int) -> None:
         if (delta < 0):
             raise ValueError("Age change cannot be negative")
         else:
-            self._stats.record_age()
             self.set_age(delta)
 
     def __str__(self) -> str:
         return (f"{self._name}:"
                 f" {round(self._height, 2)}cm, {self._age} days old")
 
+    @tracked
     def show(self) -> None:
-        self._stats.record_show()
         print(self)
 
 
@@ -142,21 +142,6 @@ class Seed(Flower):
 
 
 class Tree(Plant):
-    class _Statistics(Plant._Statistics):
-        def __init__(self) -> None:
-            super().__init__()
-            self.__shade_calls: int = 0
-
-        def record_shade(self) -> None:
-            self.__shade_calls += 1
-
-        def get_shade_calls(self) -> int:
-            return self.__shade_calls
-
-        def display(self) -> None:
-            super().display()
-            print(f"  produce_shade() calls: {self.__shade_calls}")
-
     def __init__(self, name: str, age: int, height: float,
                  trunk_diameter: float) -> None:
         super().__init__(age=age, height=height, name=name)
@@ -175,9 +160,8 @@ class Tree(Plant):
     def get_trunk_diameter(self) -> float:
         return self._trunk_dianeter
 
+    @tracked
     def produce_shade(self) -> str:
-        if isinstance(self._stats, Tree._Statistics):
-            self._stats.record_shade()
         return (f"Tree {self._name} produces "
                 f"{self._height*self._trunk_dianeter} cm^2 of shade")
 
