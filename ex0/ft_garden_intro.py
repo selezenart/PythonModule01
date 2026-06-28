@@ -13,6 +13,9 @@ class Plant:
             f"Age: {self.age} days"
         )
 
+    def show(self) -> None:
+        print(self)
+
 
 if __name__ == "__main__":
     plant: Plant = Plant("Rose", 25, 30)

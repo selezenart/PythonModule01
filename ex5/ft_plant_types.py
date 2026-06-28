@@ -142,7 +142,7 @@ class Vegeatble(Plant):
     def get_nutritional_value(self) -> float:
         return self._nutritional_value
 
-    def show(self):
+    def show(self) -> None:
         super().show()
         print(f"Harvest season in {self._harvset_season}\n"
               f"Nutritional value: {self._nutritional_value}")

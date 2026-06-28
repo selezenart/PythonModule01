@@ -1,27 +1,27 @@
 #!/usr/bin/python3
 
 class Plant:
-    def __init__(self, name: str, height: float, age: int):
+    def __init__(self, name: str, height: float, age: int) -> None:
         self.name: str = name
         self.height: float = height
         self.age: int = age
 
-    def set_age(self, age: int):
+    def set_age(self, age: int) -> None:
         self.age = age
 
-    def set_name(self, name: str):
+    def set_name(self, name: str) -> None:
         self.name = name
 
-    def set_height(self, height: float):
+    def set_height(self, height: float) -> None:
         self.height = height
 
-    def grow(self, delta: float):
+    def grow(self, delta: float) -> None:
         self.set_height(round(self.height + delta, 2))
 
-    def age_up(self, delta: int):
+    def age_up(self, delta: int) -> None:
         self.set_age(self.age + delta)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.name}: {round(self.height, 2)}cm, {self.age} days old"
 
     def show(self) -> None:
